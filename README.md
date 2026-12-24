@@ -1,57 +1,152 @@
-# DAG Coding Agent (NTI training website)
+# DAG Coding Agent
 
-Agent بيقسم الموقع لـ DAG من التاسكات، وبيخترع subagent لكل تاسك، وبيشغّلهم بالتوازي لحد ما الموقع يخلص.
+A small coding agent that designs its own team. It splits a website into a DAG of tasks, writes a subagent spec for each task at runtime, runs independent tasks in parallel, then tests and merges the result.
 
-## التشغيل على VS Code (Windows)
+The example project is a training website for NTI (National Telecommunication Institute, Egypt) with a landing page, a courses page, login, a student dashboard and an admin dashboard.
 
-افتحي الفولدر من File > Open Folder، وبعدين Terminal > New Terminal:
+Built with LangGraph, Groq and Streamlit.
+
+> This is a student project. The generated website is a demo and is not the official NTI website.
+
+<!-- After deploying, add your link here:
+**Live demo:** https://your-app.streamlit.app
+-->
+
+
+## Live Demo
+https://jz5izvcjnhv8bby5uqdjte.streamlit.app/
+
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[User task] --> P[Planner agent]
+  P -->|DAG + subagent specs| S[Scheduler]
+  S -->|ready tasks, in parallel| W[Dynamic subagents]
+  W -->|results| S
+  S -->|a task failed| R[Repair the spec]
+  R --> S
+  S -->|all tasks ran| V[Verify + merge]
+  V -->|a file has problems| R
+  V --> F[Finished website]
+```
+
+1. **Plan.** The planner writes the DAG as JSON. The plan is validated: one owner per file, known tools, no cycles.
+2. **Run.** The scheduler starts every task whose dependencies are done, up to four at a time.
+3. **Test.** Each subagent writes one file, runs the checks and fixes its own mistakes.
+4. **Recover.** If a task still fails, the planner rewrites its spec or switches its model. Finished work is kept.
+5. **Merge.** All files are checked again together before they become the final site.
+
+Each task gets its own generated subagent, for example:
+
+```json
+{
+  "name": "auth-worker",
+  "system_prompt": "You are a front-end engineer who builds clear, accessible login flows.",
+  "tools": ["write_file", "edit_file", "run_tests"],
+  "model": "smart-model"
+}
+```
+
+A subagent can only use the tools in its spec, and can only change the file it owns.
+
+## Quick start
+
+You need Python 3.12 or newer. For real runs you also need a [Groq API key](https://console.groq.com/keys). If Node.js is installed, the agent also checks JavaScript syntax.
+
+**Windows (PowerShell)**
 
 ```powershell
+git clone https://github.com/omniamagdy9/nti-dag-agent.git
+cd nti-dag-agent
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\activate
+pip install -r requirements.txt
 copy .env.example .env
 ```
 
-حطي الـ key بتاع Groq في `.env`، وبعدين:
+**macOS / Linux**
 
-```powershell
-# تجربة من غير key (ردود محفوظة، مفيش LLM)
-.venv\Scripts\python main.py --mock --serve
-
-# تشغيل حقيقي
-.venv\Scripts\python main.py --serve
-
-# واجهة Streamlit
-.venv\Scripts\python -m streamlit run app.py
-
-# لو التشغيل وقف في النص، كمّلي من مكانه
-.venv\Scripts\python main.py --resume --serve
-
-# الاختبارات
-.venv\Scripts\python -m pytest -q
+```bash
+git clone https://github.com/omniamagdy9/nti-dag-agent.git
+cd nti-dag-agent
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
 
-محتاجة Python 3.10 أو أحدث. لو Node.js موجود على الجهاز، الـ agent بيفحص كمان الـ syntax بتاع الـ JavaScript.
+Put your key in `.env`:
 
-## الناتج
+```env
+GROQ_API_KEY=gsk_your_key_here
+```
 
-- `output/site/`: الموقع النهائي
-- `output/plan.json`: الـ DAG والـ subagent specs اللي الـ planner كتبها
-- `output/trace.md`: ترتيب التنفيذ والـ subagents (ده الـ trace المطلوب في التاسك)
+## Usage
 
-حسابات الموقع: `student@nti.demo` و `admin@nti.demo`، والباسورد `demo123`.
+| Command | What it does |
+|---|---|
+| `python main.py --mock --serve` | Replays saved replies. No API key needed and no LLM is called |
+| `python main.py --serve` | Real run with Groq, then opens the site |
+| `python main.py --resume --serve` | Keeps the files that already pass and finishes the rest |
+| `python main.py --task "..."` | Uses your own description of the website |
+| `streamlit run app.py` | Web interface with a live view of the DAG |
+| `python theme.py` | Applies a calm color palette without an LLM call |
+| `python theme.py --undo` | Restores the original colors |
+| `python -m pytest -q` | Runs the tests |
 
-## تعديل الموقع
+Demo accounts on the generated site, both with the password `demo123`:
 
-كل وصف الصفحات في `coding_agent/site_spec.py`. لو عايزة صفحة جديدة ضيفيها في `PAGES`.
-شرح التصميم في `docs/DESIGN.md`.
+- Student: `student@nti.demo`
+- Admin: `admin@nti.demo`
 
-## النشر على Streamlit Cloud
+## Output
 
-1. `.venv\Scripts\python publish.py` بينسخ الموقع النهائي لـ `static/site` عشان يترفع مع الكود.
-2. ارفعي المشروع على GitHub. ملف `.env` مش هيترفع لأنه في `.gitignore`.
-3. من https://share.streamlit.io اختاري Create app، والـ main file هو `app.py`.
-4. في Advanced settings > Secrets حطي `GROQ_API_KEY` و `APP_PASSWORD` زي `.streamlit/secrets.toml.example`.
+| Path | Content |
+|---|---|
+| `output/site/` | The finished website |
+| `output/plan.json` | The DAG and the generated subagent specs |
+| `output/trace.md` | Readable trace: DAG, subagents, execution order |
+| `output/trace.jsonl` | Every event, one JSON object per line |
+| `output/history/` | Traces of earlier runs |
 
-أي حد يقدر يشوف الموقع ويجرب الـ mock. التشغيل الحقيقي محتاج الـ APP_PASSWORD أو key بتاع الزائر.
-لتحديث الموقع: شغّلي الـ agent، وبعدين `publish.py`، وبعدين commit و push.
+## Configuration
+
+Set these in `.env`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SMART_MODEL` | `openai/gpt-oss-120b` | Planner and harder tasks |
+| `FAST_MODEL` | `openai/gpt-oss-20b` | Simpler tasks |
+| `BACKUP_MODEL` | `qwen/qwen3.8-27b` | Used when the other two are busy |
+| `SMART_TPM`, `FAST_TPM`, `BACKUP_TPM` | `8000` | Tokens per minute allowed for each model |
+| `GROQ_RPM` | `10` | Requests per minute allowed for each model |
+
+Match the limits to your [Groq account](https://console.groq.com/settings/limits). They have the biggest effect on speed, because most of a run is spent waiting for the rate limit.
+
+To change the pages, the style or the shared contract, edit `coding_agent/site_spec.py`.
+
+## Project structure
+
+```text
+app.py                 Streamlit interface
+main.py                Command line interface
+publish.py             Copies the finished site into the folders that get deployed
+theme.py               Changes the colors of the finished site
+coding_agent/
+  site_spec.py         The brief: pages, style and shared contract
+  planner.py           Creates the DAG and repairs failed specs
+  schemas.py           Plan models and validation
+  graph.py             LangGraph graph and scheduler
+  subagent.py          Subagent loop: write, test, fix
+  tools.py             read_file, write_file, edit_file, run_tests
+  checks.py            Automatic checks for HTML, CSS and JavaScript
+  llm.py               Groq client, rate limiter, model fallback, mock
+  runner.py            Entry point shared by the CLI and the web interface
+  trace.py             Event log and trace report
+docs/DESIGN.md         Design decisions
+mock_data/             Hand-written replies for mock mode and tests
+tests/                 Tests, no API key needed
+```
+
