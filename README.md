@@ -197,24 +197,3 @@ mock_data/             Hand-written replies for mock mode and tests
 tests/                 Tests, no API key needed
 ```
 
-## Deploy to Streamlit Community Cloud
-
-1. Run `python publish.py` to copy the finished site into `static/site`.
-2. Commit and push to GitHub. `.env` is ignored by Git, so your key stays on your computer.
-3. On [share.streamlit.io](https://share.streamlit.io), create an app from the repository with `app.py` as the main file.
-4. In the advanced settings, choose Python 3.12 and add these secrets:
-
-```toml
-GROQ_API_KEY = "gsk_your_key_here"
-APP_PASSWORD = "choose-a-long-password"
-```
-
-Visitors can open the published site and try mock mode. A real run needs the access code (`APP_PASSWORD`) or the visitor's own Groq key.
-
-## Limitations
-
-- Login and data live in the browser only. A production site needs a server, hashed passwords and real sessions.
-- Checks are static. They cover structure, links, element ids and API names, but do not click through the pages.
-- Tasks run in waves, so the next wave starts only after the current one ends.
-- Results vary between runs because an LLM writes the files.
-- Sites built on the deployed app are temporary. Use `publish.py` and push to keep one.
