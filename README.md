@@ -8,11 +8,6 @@ Built with LangGraph, Groq and Streamlit.
 
 > This is a student project. The generated website is a demo and is not the official NTI website.
 
-<!-- After deploying, add your link here:
-**Live demo:** https://your-app.streamlit.app
--->
-
-
 ## Live Demo
 https://jz5izvcjnhv8bby5uqdjte.streamlit.app/
 
@@ -50,6 +45,57 @@ Each task gets its own generated subagent, for example:
 ```
 
 A subagent can only use the tools in its spec, and can only change the file it owns.
+
+## Screenshots
+
+### The DAG from a real run
+
+![DAG with styles.css and app.js feeding five page tasks](docs/images/dag.png)
+
+The planner created seven tasks in two waves:
+
+| Wave | Tasks | Subagents |
+|---|---|---|
+| 1 | T1 `styles.css`, T2 `app.js` | `design-worker`, `logic-worker` |
+| 2 | T3 `index.html`, T4 `courses.html`, T5 `login.html`, T6 `student.html`, T7 `admin.html` | One `page-worker` per page |
+
+Every page depends on both shared files, so no page starts before they are finished. The pages do not depend on each other, so they can run in parallel. Green means the task passed its checks.
+
+### Landing page
+
+![Landing page with a hero section and track cards](docs/images/landing.png)
+
+The hero has a course search box and a button to browse courses. Below it, cards introduce the training tracks.
+
+![Lower part of the landing page](docs/images/landing-bottom.png)
+
+The page ends with a call to action and a footer that marks the site as a demo. The names, quotes and numbers here are placeholder text written by the model, not real testimonials.
+
+### Courses page
+
+![Course catalog with search, track filter and six course cards](docs/images/courses.png)
+
+Visitors can search by text or filter by track. Each card shows the course title, track, level and hours.
+
+### Admin dashboard
+
+![Admin dashboard with statistics and an enrollment requests table](docs/images/admin.png)
+
+Admins see totals for courses, students and enrollments, and a table of enrollment requests with status, progress and actions.
+
+![Form for adding a course](docs/images/admin-add-course.png)
+
+The form adds a course with a title, track, level, hours, icon and summary.
+
+<!-- Save these two screenshots in docs/images, then remove the comment marks:
+### Login
+
+![Login page](docs/images/login.png)
+
+### Student dashboard
+
+![Student dashboard](docs/images/student.png)
+-->
 
 ## Quick start
 
@@ -146,7 +192,29 @@ coding_agent/
   runner.py            Entry point shared by the CLI and the web interface
   trace.py             Event log and trace report
 docs/DESIGN.md         Design decisions
+docs/images/           Screenshots used in this README
 mock_data/             Hand-written replies for mock mode and tests
 tests/                 Tests, no API key needed
 ```
 
+## Deploy to Streamlit Community Cloud
+
+1. Run `python publish.py` to copy the finished site into `static/site`.
+2. Commit and push to GitHub. `.env` is ignored by Git, so your key stays on your computer.
+3. On [share.streamlit.io](https://share.streamlit.io), create an app from the repository with `app.py` as the main file.
+4. In the advanced settings, choose Python 3.12 and add these secrets:
+
+```toml
+GROQ_API_KEY = "gsk_your_key_here"
+APP_PASSWORD = "choose-a-long-password"
+```
+
+Visitors can open the published site and try mock mode. A real run needs the access code (`APP_PASSWORD`) or the visitor's own Groq key.
+
+## Limitations
+
+- Login and data live in the browser only. A production site needs a server, hashed passwords and real sessions.
+- Checks are static. They cover structure, links, element ids and API names, but do not click through the pages.
+- Tasks run in waves, so the next wave starts only after the current one ends.
+- Results vary between runs because an LLM writes the files.
+- Sites built on the deployed app are temporary. Use `publish.py` and push to keep one.
