@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | NTI Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+  <main class="container section">
+    <h1>Admin dashboard</h1>
+    <div class="stats" id="stats"></div>
+    <section class="section">
+      <h2 class="section-title">Enrollment requests</h2>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Student</th><th>Course</th><th>Status</th><th>Decision</th></tr></thead>
+        <tbody id="requests"></tbody>
+      </table></div>
+    </section>
+    <section class="section">
+      <h2 class="section-title">Courses</h2>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Title</th><th>Track</th><th>Level</th><th>Hours</th><th>Action</th></tr></thead>
+        <tbody id="courses"></tbody>
+      </table></div>
+    </section>
+    <section class="section">
+      <h2 class="section-title">Add a course</h2>
+      <form class="card" id="add-form">
+        <div class="grid">
+          <div class="form-group"><label for="title">Title</label><input id="title" name="title" required></div>
+          <div class="form-group"><label for="track">Track</label><input id="track" name="track" required></div>
+          <div class="form-group"><label for="level">Level</label><select id="level" name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+          <div class="form-group"><label for="hours">Hours</label><input id="hours" name="hours" type="number" min="1" max="400" required></div>
+        </div>
+        <div class="form-group"><label for="summary">Summary</label><textarea id="summary" name="summary" rows="2" required></textarea></div>
+        <button class="btn btn-primary">Add course</button>
+      </form>
+    </section>
+  </main>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    const admin = NTI.requireRole("admin");
+    NTI.renderLayout("admin.html");
+    const $ = (id) => document.getElementById(id);
+    const esc = NTI.escape;
+
+    function render() {
+      const courses = NTI.getCourses();
+      const all = NTI.getEnrollments();
+      $("stats").innerHTML = [[courses.length, "courses"], [new Set(all.map((e) => e.email)).size, "students"], [all.filter((e) => e.status === "pending").length, "pending requests"]]
+        .map(([n, label]) => `<div class="stat"><strong>${n}</strong>${label}</div>`).join("");
+      $("requests").innerHTML = all.map((e, i) => {
+        const course = courses.find((c) => c.id === e.courseId);
+        const buttons = e.status === "pending"
+          ? `<button class="btn btn-primary btn-small" data-i="${i}" data-status="approved">Approve</button> <button class="btn btn-outline btn-small" data-i="${i}" data-status="rejected">Reject</button>` : "Done";
+        return `<tr><td>${esc(e.name)}</td><td>${esc(course ? course.title : e.courseId)}</td><td><span class="badge ${e.status}">${e.status}</span></td><td>${buttons}</td></tr>`;
+      }).join("") || '<tr><td colspan="4">No requests yet.</td></tr>';
+      $("courses").innerHTML = courses.map((c) => `<tr><td>${esc(c.icon)} ${esc(c.title)}</td><td>${esc(c.track)}</td><td>${esc(c.level)}</td><td>${esc(c.hours)}</td>
+        <td><button class="btn btn-outline btn-small" data-id="${esc(c.id)}">Delete</button></td></tr>`).join("");
+    }
+    if (admin) {
+      $("requests").addEventListener("click", (e) => {
+        const { i, status } = e.target.dataset;
+        if (!status) return;
+        const row = NTI.getEnrollments()[Number(i)];
+        NTI.setStatus(row.email, row.courseId, status);
+        NTI.toast(`${row.name}: ${status}`);
+        render();
+      });
+      $("courses").addEventListener("click", (e) => {
+        const id = e.target.dataset.id;
+        if (!id || !confirm("Delete this course and its enrollments?")) return;
+        NTI.removeCourse(id);
+        render();
+      });
+      $("add-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const course = NTI.addCourse(Object.fromEntries(new FormData(e.target)));
+        e.target.reset();
+        NTI.toast(`${course.title} was added`);
+        render();
+      });
+      render();
+    }
+  </script>
+</body>
+</html>

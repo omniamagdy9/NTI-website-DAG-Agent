@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NTI Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header id="navbar"></header>
+<main class="container">
+  <section class="hero">
+    <h1>NTI Training Platform</h1>
+    <p class="muted">Secure login to access courses and admin tools.</p>
+  </section>
+  <section class="auth-card">
+    <h2 class="section-title">Login</h2>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <div class="form-error" id="errorMsg"></div>
+      <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+    <div class="section">
+      <h3 class="section-title">Demo Accounts</h3>
+      <ul class="grid grid-2">
+        <li><span class="badge">Student</span> <code>student@nti.demo</code> / <code>demo123</code></li>
+        <li><span class="badge">Admin</span> <code>admin@nti.demo</code> / <code>demo123</code></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errorEl = document.getElementById('errorMsg');
+  errorEl.textContent = '';
+  const user = NTI.login(email, password);
+  if (!user) {
+    errorEl.textContent = 'Invalid email or password.';
+    return;
+  }
+  if (user.role === 'admin') {
+    window.location.href = 'admin.html';
+  } else {
+    window.location.href = 'student.html';
+  }
+});
+NTI.renderLayout('login.html');
+</script>
+</body>
+</html>

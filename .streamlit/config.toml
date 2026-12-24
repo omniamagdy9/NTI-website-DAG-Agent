@@ -1,0 +1,8 @@
+[server]
+enableStaticServing = true   # serves static/site, the published website
+
+[theme]
+primaryColor = "#1f6f78"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f5f6"
+textColor = "#22333b"

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NTI - Learn, Grow, Succeed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header id="navbar"></header>
+<main class="container">
+
+<section class="hero">
+<h1>Unlock Your Potential with NTI</h1>
+<p class="muted">Expert-led courses in AI, Data, Management, Security, and Software.</p>
+<div class="grid grid-2">
+<div>
+<form id="searchForm" class="form-group">
+<input type="text" id="searchInput" placeholder="Search courses…" class="btn btn-outline" style="width:100%">
+</form>
+</div>
+<div>
+<button id="viewCourses" class="btn btn-primary">Browse Courses</button>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Our Tracks</h2>
+<div class="grid grid-3">
+<div class="card">
+<h3>Artificial Intelligence</h3>
+<p>Learn machine learning, deep learning, and AI ethics.</p>
+</div>
+<div class="card">
+<h3>Data Science</h3>
+<p>Master data analysis, visualization, and big data tools.</p>
+</div>
+<div class="card">
+<h3>Management</h3>
+<p>Develop leadership, project management, and business strategy skills.</p>
+</div>
+<div class="card">
+<h3>Security</h3>
+<p>Understand cybersecurity fundamentals and threat mitigation.</p>
+</div>
+<div class="card">
+<h3>Software Development</h3>
+<p>Build scalable applications with modern frameworks.</p>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Featured Courses</h2>
+<div class="grid grid-4" id="featuredCourses"></div>
+</section>
+
+<section class="section">
+<h2 class="section-title">How It Works</h2>
+<div class="grid grid-3">
+<div class="card">
+<h3>Enroll</h3>
+<p>Choose a course and enroll with a single click.</p>
+</div>
+<div class="card">
+<h3>Learn</h3>
+<p>Access video lessons, quizzes, and projects.</p>
+</div>
+<div class="card">
+<h3>Earn</h3>
+<p>Get a certificate upon completion.</p>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Success Stories</h2>
+<div class="grid grid-2">
+<div class="card">
+<h3>Jane Doe</h3>
+<p>“NTI helped me transition to a data scientist role.”</p>
+</div>
+<div class="card">
+<h3>John Smith</h3>
+<p>“The AI course was comprehensive and engaging.”</p>
+</div>
+</div>
+</section>
+
+<section class="section">
+<h2 class="section-title">Ready to Start?</h2>
+<p class="muted">Join thousands of learners and advance your career.</p>
+<button id="joinNow" class="btn btn-primary btn-small">Get Started</button>
+</section>
+
+</main>
+<footer id="footer"></footer>
+<div id="toast" class="toast"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Search form
+  document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const query = document.getElementById('searchInput').value.trim();
+    if (query) {
+      window.location.href = 'courses.html?search=' + encodeURIComponent(query);
+    }
+  });
+
+  // Browse courses button
+  document.getElementById('viewCourses').addEventListener('click', function() {
+    window.location.href = 'courses.html';
+  });
+
+  // Join now button
+  document.getElementById('joinNow').addEventListener('click', function() {
+    window.location.href = 'login.html';
+  });
+
+  // Load featured courses
+  const courses = NTI.getCourses();
+  const container = document.getElementById('featuredCourses');
+  courses.slice(0, 4).forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3>${NTI.escape(c.title)}</h3>
+      <p>${NTI.escape(c.summary)}</p>
+      <span class="badge">${NTI.escape(c.track)}</span>
+      <button class="btn btn-outline btn-small" data-id="${c.id}">View</button>
+    `;
+    card.querySelector('button').addEventListener('click', function() {
+      window.location.href = 'courses.html?course=' + encodeURIComponent(c.id);
+    });
+    container.appendChild(card);
+  });
+
+  // Render layout
+  NTI.renderLayout('index.html');
+});
+</script>
+</body>
+</html>

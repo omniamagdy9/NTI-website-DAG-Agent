@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Courses - NTI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header id="navbar"></header>
+<main class="container">
+<section class="hero">
+<h1 class="section-title">Course Catalog</h1>
+<p class="muted">Explore our training programs and enroll in the courses that fit your career goals.</p>
+</section>
+<section>
+<div class="toolbar">
+<input type="text" id="searchBox" placeholder="Search courses…" class="form-group">
+<select id="trackFilter" class="form-group">
+<option value="">All Tracks</option>
+<option value="AI">AI</option>
+<option value="Data">Data</option>
+<option value="Management">Management</option>
+<option value="Security">Security</option>
+<option value="Software">Software</option>
+</select>
+</div>
+<div id="courseGrid" class="grid grid-3">
+<!-- Course cards will be inserted here -->
+</div>
+</section>
+<dialog id="courseDialog">
+<article class="auth-card">
+<h2 id="dialogTitle"></h2>
+<p id="dialogSummary"></p>
+<ul>
+<li><strong>Track:</strong> <span id="dialogTrack"></span></li>
+<li><strong>Level:</strong> <span id="dialogLevel"></span></li>
+<li><strong>Hours:</strong> <span id="dialogHours"></span></li>
+</ul>
+<button id="enrollBtn" class="btn btn-primary">Enroll</button>
+<button id="closeDialog" class="btn btn-outline">Close</button>
+</article>
+</dialog>
+</main>
+<footer id="footer"></footer>
+<script>
+function renderCourses() {
+const courses = NTI.getCourses();
+const grid = document.getElementById('courseGrid');
+grid.innerHTML = '';
+courses.forEach(c => {
+const card = document.createElement('div');
+card.className = 'card';
+card.dataset.id = c.id;
+card.dataset.track = c.track;
+card.innerHTML = `
+<span class="badge">${c.icon}</span>
+<h3>${NTI.escape(c.title)}</h3>
+<p>${NTI.escape(c.track)} • ${NTI.escape(c.level)} • ${NTI.escape(c.hours)}h</p>
+`;
+card.addEventListener('click', () => openDialog(c));
+grid.appendChild(card);
+});
+}
+function openDialog(course) {
+document.getElementById('dialogTitle').textContent = course.title;
+document.getElementById('dialogSummary').textContent = course.summary;
+document.getElementById('dialogTrack').textContent = course.track;
+document.getElementById('dialogLevel').textContent = course.level;
+document.getElementById('dialogHours').textContent = course.hours;
+document.getElementById('enrollBtn').onclick = () => {
+const user = NTI.currentUser();
+if (!user) {
+window.location.href = 'login.html';
+} else {
+const res = NTI.enroll(course.id);
+NTI.toast(res.message);
+}
+};
+document.getElementById('closeDialog').onclick = () => document.getElementById('courseDialog').close();
+document.getElementById('courseDialog').showModal();
+}
+function filterCourses() {
+const query = document.getElementById('searchBox').value.toLowerCase();
+const track = document.getElementById('trackFilter').value;
+const cards = document.querySelectorAll('#courseGrid .card');
+cards.forEach(c => {
+const matchesText = c.textContent.toLowerCase().includes(query);
+const matchesTrack = !track || c.dataset.track === track;
+c.style.display = (matchesText && matchesTrack) ? '' : 'none';
+});
+}
+document.getElementById('searchBox').addEventListener('input', filterCourses);
+document.getElementById('trackFilter').addEventListener('change', filterCourses);
+renderCourses();
+NTI.renderLayout('courses.html');
+</script>
+</body>
+</html>

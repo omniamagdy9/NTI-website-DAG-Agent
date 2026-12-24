@@ -1,0 +1,138 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Generate styles.css",
+      "instructions": "Create a CSS file that defines all required classes and variables. Include a color palette with warm, welcoming hues (e.g., #FF6F61, #FFD700, #FFB6C1, #F0E68C, #87CEFA). Use soft rounded corners, modern typography, and responsive grid. Add at least one @media rule for small screens. Ensure all classes listed in the contract are present and correctly styled.",
+      "output": "styles.css",
+      "deps": [],
+      "subagent": {
+        "name": "design-worker",
+        "system_prompt": "You are a CSS specialist crafting a modern, friendly design system.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T2",
+      "title": "Generate app.js",
+      "instructions": "Implement the NTI global object with all required methods and localStorage persistence. Provide sample data for at least six courses, demo accounts, and basic authentication logic. Include UI helper functions (toast, renderLayout, escape). Ensure all methods return the specified structures and handle edge cases like missing data or invalid input.",
+      "output": "app.js",
+      "deps": [],
+      "subagent": {
+        "name": "logic-worker",
+        "system_prompt": "You are a JavaScript developer building a lightweight app layer for a demo site.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "smart-model"
+      }
+    },
+    {
+      "id": "T3",
+      "title": "Generate index.html",
+      "instructions": "Create the landing page with hero, stats, tracks, featured courses, how‑it‑works section, and final call to action. Use only the classes from styles.css. Include a search box and a button that links to courses.html. Add inline script to handle any page‑specific logic. End with NTI.renderLayout(\"index.html\").",
+      "output": "index.html",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "page-worker",
+        "system_prompt": "You are a HTML author writing a clean, accessible landing page.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T4",
+      "title": "Generate courses.html",
+      "instructions": "Build the courses page with a search box, track filter, and a grid of course cards. Each card shows title, track, level, hours, icon, and a badge. Clicking a card opens a <dialog> with details and an Enroll button that redirects to login.html if not logged in. Include inline script for filtering and dialog handling. End with NTI.renderLayout(\"courses.html\").",
+      "output": "courses.html",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "page-worker",
+        "system_prompt": "You are a HTML author creating an interactive course catalog.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T5",
+      "title": "Generate login.html",
+      "instructions": "Create a login form with email and password fields, a clear error message area, and a list of demo accounts. On submit, call NTI.login and redirect to student.html or admin.html based on role. Include inline script for form handling. End with NTI.renderLayout(\"login.html\").",
+      "output": "login.html",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "page-worker",
+        "system_prompt": "You are a HTML author writing a secure, user‑friendly login page.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T6",
+      "title": "Generate student.html",
+      "instructions": "Build the student dashboard: greeting, stats, list of enrolled courses with progress bars, and suggested courses with Enroll buttons. Use NTI.requireRole('student') to guard the page. Include inline script to fetch enrollments and render cards. End with NTI.renderLayout(\"student.html\").",
+      "output": "student.html",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "page-worker",
+        "system_prompt": "You are a HTML author creating a student‑centered dashboard.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T7",
+      "title": "Generate admin.html",
+      "instructions": "Create the admin dashboard: stats, enrollment requests table with Approve/Reject buttons, courses table with Delete buttons, and a form to add a new course. Use NTI.requireRole('admin') to guard the page. Include inline script to load data and handle actions. End with NTI.renderLayout(\"admin.html\").",
+      "output": "admin.html",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "page-worker",
+        "system_prompt": "You are a HTML author building an admin control panel.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    }
+  ]
+}

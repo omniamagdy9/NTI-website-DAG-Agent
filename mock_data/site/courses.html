@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses | NTI Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+  <main class="container section">
+    <h1>Courses</h1>
+    <p class="muted">Find the course that matches your level, then send an enrollment request.</p>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by title or topic" aria-label="Search courses">
+      <select id="track" aria-label="Filter by track"><option value="">All tracks</option></select>
+    </div>
+    <div class="grid" id="list"></div>
+    <p class="muted" id="empty" hidden>No course matches your search. Try another word or track.</p>
+    <dialog id="details" aria-labelledby="d-title">
+      <h2 id="d-title"></h2>
+      <p id="d-summary"></p>
+      <p class="muted" id="d-meta"></p>
+      <button class="btn btn-primary" id="d-enroll">Enroll</button>
+      <button class="btn btn-outline" id="d-close">Close</button>
+    </dialog>
+  </main>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    NTI.renderLayout("courses.html");
+    const $ = (id) => document.getElementById(id);
+    const courses = NTI.getCourses();
+    $("track").insertAdjacentHTML("beforeend", [...new Set(courses.map((c) => c.track))].map((t) => `<option>${NTI.escape(t)}</option>`).join(""));
+    $("track").value = new URLSearchParams(location.search).get("track") || "";
+    if ($("track").selectedIndex < 0) $("track").value = "";
+    let selected = null;
+
+    function render() {
+      const word = $("search").value.trim().toLowerCase();
+      const track = $("track").value;
+      const found = courses.filter((c) => (!track || c.track === track) && `${c.title} ${c.summary} ${c.track}`.toLowerCase().includes(word));
+      $("empty").hidden = found.length > 0;
+      $("list").innerHTML = found.map((c) => `<article class="card">
+        <span class="badge">${NTI.escape(c.track)}</span>
+        <h3>${NTI.escape(c.icon)} ${NTI.escape(c.title)}</h3>
+        <p>${NTI.escape(c.summary)}</p>
+        <p class="muted">${NTI.escape(c.level)}, ${NTI.escape(c.hours)} hours</p>
+        <button class="btn btn-outline btn-small" data-id="${NTI.escape(c.id)}">Details</button></article>`).join("");
+    }
+    $("list").addEventListener("click", (e) => {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      selected = courses.find((c) => c.id === id);
+      $("d-title").textContent = `${selected.icon} ${selected.title}`;
+      $("d-summary").textContent = selected.summary;
+      $("d-meta").textContent = `${selected.track} track, ${selected.level}, ${selected.hours} hours`;
+      $("details").showModal();
+    });
+    $("d-close").addEventListener("click", () => $("details").close());
+    $("d-enroll").addEventListener("click", () => {
+      if (!NTI.currentUser()) { location.href = "login.html"; return; }
+      const result = NTI.enroll(selected.id);
+      $("details").close();
+      NTI.toast(result.message);
+    });
+    $("search").addEventListener("input", render);
+    $("track").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

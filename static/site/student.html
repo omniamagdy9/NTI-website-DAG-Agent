@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header id="navbar"></header>
+<main class="container">
+<h1 class="hero">Welcome, <span id="user-name"></span></h1>
+<section class="section">
+<h2 class="section-title">Your Progress</h2>
+<div id="stats" class="stats"></div>
+</section>
+<section class="section">
+<h2 class="section-title">Enrolled Courses</h2>
+<div id="enrolled-courses" class="grid grid-2"></div>
+</section>
+<section class="section">
+<h2 class="section-title">Suggested Courses</h2>
+<div id="suggested-courses" class="grid grid-2"></div>
+</section>
+</main>
+<footer id="footer"></footer>
+<script>
+(function(){
+const user = NTI.requireRole('student');
+if (!user) return;
+document.getElementById('user-name').textContent = NTI.escape(user.name);
+
+const statsDiv = document.getElementById('stats');
+const enrolledDiv = document.getElementById('enrolled-courses');
+const suggestedDiv = document.getElementById('suggested-courses');
+
+function renderStat(label, value){
+const stat = document.createElement('div');
+stat.className = 'stat';
+stat.innerHTML = `<strong>${NTI.escape(label)}</strong> <span>${NTI.escape(value)}</span>`;
+statsDiv.appendChild(stat);
+}
+
+function renderCourseCard(course, progress=null){
+const card = document.createElement('div');
+card.className = 'card';
+card.innerHTML = `
+<h3>${NTI.escape(course.title)}</h3>
+<p>${NTI.escape(course.summary)}</p>
+<p class="muted">${NTI.escape(course.track)} • ${NTI.escape(course.level)} • ${NTI.escape(course.hours)} hrs</p>
+${progress!==null?`<div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div>`:''}
+`;
+if (progress===null){
+const btn = document.createElement('button');
+btn.className = 'btn btn-primary btn-small';
+btn.textContent = 'Enroll';
+btn.onclick = () => {
+const res = NTI.enroll(course.id);
+NTI.toast(res.message);
+if (res.ok) loadData();
+};
+card.appendChild(btn);
+}
+enrolledDiv.appendChild(card);
+}
+
+function loadData(){
+statsDiv.innerHTML = '';
+enrolledDiv.innerHTML = '';
+suggestedDiv.innerHTML = '';
+
+const enrollments = NTI.getEnrollments(user.email);
+const courses = NTI.getCourses();
+
+const total = enrollments.length;
+const approved = enrollments.filter(e=>e.status==='approved').length;
+const pending = enrollments.filter(e=>e.status==='pending').length;
+renderStat('Total Enrollments', total);
+renderStat('Approved', approved);
+renderStat('Pending', pending);
+
+enrollments.forEach(e=>{
+const course = courses.find(c=>c.id===e.courseId);
+if (course){
+renderCourseCard(course, e.progress);
+}
+});
+
+const suggested = courses.filter(c=>!enrollments.some(e=>e.courseId===c.id));
+suggested.forEach(c=>renderCourseCard(c));
+}
+
+loadData();
+})();
+</script>
+<script>NTI.renderLayout("student.html");</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | NTI Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Learn the skills behind Egypt's networks and AI</h1>
+        <p>Practical training tracks for students and fresh graduates, from the first lab to a project you can show.</p>
+        <a class="btn btn-primary" href="courses.html">Browse courses</a>
+        <a class="btn btn-outline" href="login.html">Student login</a>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">Pick a track</h2>
+      <div class="grid" id="tracks"></div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">Featured courses</h2>
+      <div class="grid" id="featured"></div>
+    </section>
+
+    <section class="section container">
+      <h2 class="section-title">How it works</h2>
+      <div class="grid">
+        <div class="card"><h3>1. Choose</h3><p class="muted">Compare courses by track, level and hours.</p></div>
+        <div class="card"><h3>2. Request a seat</h3><p class="muted">Log in, enroll, and wait for the admin's approval.</p></div>
+        <div class="card"><h3>3. Follow your progress</h3><p class="muted">Your dashboard shows every course and how far you are.</p></div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="card">
+        <h2>Ready to start?</h2>
+        <p class="muted">Try the demo student account and send your first enrollment request.</p>
+        <a class="btn btn-primary" href="login.html">Log in</a>
+      </div>
+    </section>
+  </main>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    NTI.renderLayout("index.html");
+    const courses = NTI.getCourses();
+    const tracks = [...new Set(courses.map((c) => c.track))];
+    const hours = courses.reduce((sum, c) => sum + c.hours, 0);
+    document.getElementById("stats").innerHTML = [[courses.length, "courses"], [tracks.length, "tracks"], [hours, "training hours"]]
+      .map(([n, label]) => `<div class="stat"><strong>${n}</strong>${label}</div>`).join("");
+    document.getElementById("tracks").innerHTML = tracks.map((t) => {
+      const list = courses.filter((c) => c.track === t);
+      return `<div class="card"><h3>${NTI.escape(t)}</h3><p class="muted">${list.map((c) => NTI.escape(c.title)).join(", ")}</p>
+        <a href="courses.html?track=${encodeURIComponent(t)}">See the ${NTI.escape(t)} track</a></div>`;
+    }).join("");
+    document.getElementById("featured").innerHTML = courses.slice(0, 3).map((c) => `<article class="card">
+      <h3>${NTI.escape(c.icon)} ${NTI.escape(c.title)}</h3><p>${NTI.escape(c.summary)}</p>
+      <span class="badge">${NTI.escape(c.level)}</span> <span class="badge">${NTI.escape(c.hours)} hours</span></article>`).join("");
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTI Admin Panel</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js"></script>
+</head>
+<body>
+<header id="navbar"></header>
+<main class="container">
+<h1 class="hero">Admin Dashboard</h1>
+<section class="section">
+<h2 class="section-title">Statistics</h2>
+<div class="stats">
+<div class="stat"><span class="badge">Courses</span> <span id="stat-courses">0</span></div>
+<div class="stat"><span class="badge">Students</span> <span id="stat-students">0</span></div>
+<div class="stat"><span class="badge">Enrollments</span> <span id="stat-enrollments">0</span></div>
+</div>
+</section>
+<section class="section">
+<h2 class="section-title">Enrollment Requests</h2>
+<div class="table-wrap">
+<table class="table">
+<thead>
+<tr><th>Student</th><th>Course</th><th>Status</th><th>Progress</th><th>Actions</th></tr>
+</thead>
+<tbody id="enroll-table"></tbody>
+</table>
+</div>
+</section>
+<section class="section">
+<h2 class="section-title">Courses</h2>
+<div class="table-wrap">
+<table class="table">
+<thead>
+<tr><th>Icon</th><th>Title</th><th>Track</th><th>Level</th><th>Hours</th><th>Actions</th></tr>
+</thead>
+<tbody id="courses-table"></tbody>
+</table>
+</div>
+</section>
+<section class="section">
+<h2 class="section-title">Add New Course</h2>
+<div class="auth-card">
+<form id="add-course-form">
+<div class="form-group">
+<label>Title</label>
+<input type="text" name="title" required>
+</div>
+<div class="form-group">
+<label>Track</label>
+<select name="track" required>
+<option value="AI">AI</option>
+<option value="Data">Data</option>
+<option value="Management">Management</option>
+<option value="Security">Security</option>
+<option value="Software">Software</option>
+</select>
+</div>
+<div class="form-group">
+<label>Level</label>
+<select name="level" required>
+<option value="Beginner">Beginner</option>
+<option value="Intermediate">Intermediate</option>
+<option value="Advanced">Advanced</option>
+</select>
+</div>
+<div class="form-group">
+<label>Hours</label>
+<input type="number" name="hours" min="1" required>
+</div>
+<div class="form-group">
+<label>Icon (emoji)</label>
+<input type="text" name="icon" required>
+</div>
+<div class="form-group">
+<label>Summary</label>
+<textarea name="summary" rows="3" required></textarea>
+</div>
+<div class="form-group">
+<button type="submit" class="btn btn-primary">Add Course</button>
+</div>
+<div class="form-error" id="form-error"></div>
+</form>
+</div>
+</section>
+</main>
+<footer id="footer"></footer>
+<script>
+(function(){
+const user=NTI.requireRole('admin');
+if(!user)return;
+function loadStats(){
+const courses=NTI.getCourses();
+const enrollments=NTI.getEnrollments();
+const students=new Set(enrollments.map(e=>e.email));
+document.getElementById('stat-courses').textContent=courses.length;
+document.getElementById('stat-students').textContent=students.size;
+document.getElementById('stat-enrollments').textContent=enrollments.length;
+}
+function loadEnrollments(){
+const enrollments=NTI.getEnrollments();
+const tbody=document.getElementById('enroll-table');
+tbody.innerHTML='';
+enrollments.forEach(e=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${NTI.escape(e.name)} (${NTI.escape(e.email)})</td>
+<td>${NTI.escape(e.courseId)}</td>
+<td>${NTI.escape(e.status)}</td>
+<td>${e.progress}%</td>
+<td>`;
+if(e.status==='pending'){
+tr.innerHTML+=`<button class="btn btn-outline btn-small" data-action="approve" data-id="${e.email}-${e.courseId}">Approve</button>
+<button class="btn btn-outline btn-small" data-action="reject" data-id="${e.email}-${e.courseId}">Reject</button>`;
+}
+tr.innerHTML+='</td>';
+tbody.appendChild(tr);
+});
+}
+function loadCourses(){
+const courses=NTI.getCourses();
+const tbody=document.getElementById('courses-table');
+tbody.innerHTML='';
+courses.forEach(c=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${c.icon}</td>
+<td>${NTI.escape(c.title)}</td>
+<td>${NTI.escape(c.track)}</td>
+<td>${NTI.escape(c.level)}</td>
+<td>${c.hours}</td>
+<td><button class="btn btn-outline btn-small" data-action="delete" data-id="${c.id}">Delete</button></td>`;
+tbody.appendChild(tr);
+});
+}
+function handleTableClick(e){
+if(!e.target.dataset.action)return;
+const [email,courseId]=e.target.dataset.id.split('-');
+switch(e.target.dataset.action){
+case 'approve':
+NTI.setStatus(email,courseId,'approved');
+NTI.toast('Enrollment approved');
+break;
+case 'reject':
+NTI.setStatus(email,courseId,'rejected');
+NTI.toast('Enrollment rejected');
+break;
+case 'delete':
+NTI.removeCourse(email);
+NTI.toast('Course deleted');
+break;
+}
+loadEnrollments();loadCourses();loadStats();
+}
+document.getElementById('enroll-table').addEventListener('click',handleTableClick);
+document.getElementById('courses-table').addEventListener('click',handleTableClick);
+document.getElementById('add-course-form').addEventListener('submit',e=>{
+e.preventDefault();
+const form=e.target;
+const data={};
+Array.from(form.elements).forEach(el=>{
+if(el.name)data[el.name]=el.value;
+});
+const course=NTI.addCourse(data);
+if(course){
+NTI.toast('Course added');
+form.reset();
+loadCourses();loadStats();
+}else{
+document.getElementById('form-error').textContent='Failed to add course';
+}
+});
+loadStats();loadEnrollments();loadCourses();
+})();
+NTI.renderLayout('admin.html');
+</script>
+</body>
+</html>

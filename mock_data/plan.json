@@ -1,0 +1,140 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Design system",
+      "output": "styles.css",
+      "instructions": "Friendly palette: deep teal #0b6e8a, sun yellow #ffc145, coral accents on a pale blue background. Rounded cards, large readable type, visible focus states.",
+      "deps": [],
+      "subagent": {
+        "name": "design-worker",
+        "system_prompt": "You are a UI designer who writes small, consistent CSS design systems.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T2",
+      "title": "Shared data and auth",
+      "output": "app.js",
+      "instructions": "Implement the whole NTI API with localStorage. Seed six courses over at least three tracks and a few pending enrollments. Reject duplicate enrollments.",
+      "deps": [],
+      "subagent": {
+        "name": "logic-worker",
+        "system_prompt": "You are a careful JavaScript engineer who writes small, safe modules.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "smart-model"
+      }
+    },
+    {
+      "id": "T3",
+      "title": "Landing page",
+      "output": "index.html",
+      "instructions": "Bold hero on the yellow color, stats computed from the data, track cards linking to courses.html?track=NAME, three featured courses, how it works in three steps.",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "landing-worker",
+        "system_prompt": "You are a front-end developer with a good eye for welcoming landing pages.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T4",
+      "title": "Courses page",
+      "output": "courses.html",
+      "instructions": "Live search and track filter that reads ?track= from the URL. Details open in a dialog with an Enroll button. Show a helpful empty state.",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "catalog-worker",
+        "system_prompt": "You are a front-end developer specialised in search and filter interfaces.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T5",
+      "title": "Login",
+      "output": "login.html",
+      "instructions": "Email and password form with an accessible error message. Two buttons that fill in the demo accounts. Redirect by role.",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "auth-worker",
+        "system_prompt": "You are a front-end engineer who builds clear, accessible login flows.",
+        "tools": [
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "smart-model"
+      }
+    },
+    {
+      "id": "T6",
+      "title": "Student dashboard",
+      "output": "student.html",
+      "instructions": "Guard with requireRole. Greeting, stats, enrolled courses with progress bars, suggested courses that can be joined without a page reload.",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "student-dashboard-worker",
+        "system_prompt": "You are a product-minded engineer who builds student dashboards.",
+        "tools": [
+          "read_file",
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "fast-model"
+      }
+    },
+    {
+      "id": "T7",
+      "title": "Admin dashboard",
+      "output": "admin.html",
+      "instructions": "Guard with requireRole. Approve or reject requests, delete courses with a confirmation, add a course with a validated form. Re-render after each action.",
+      "deps": [
+        "T1",
+        "T2"
+      ],
+      "subagent": {
+        "name": "admin-dashboard-worker",
+        "system_prompt": "You are a senior engineer who builds reliable admin tools.",
+        "tools": [
+          "read_file",
+          "write_file",
+          "edit_file",
+          "run_tests"
+        ],
+        "model": "smart-model"
+      }
+    }
+  ]
+}

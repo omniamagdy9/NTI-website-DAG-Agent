@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | NTI Training</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="navbar"></header>
+  <main>
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to follow your courses.</p>
+      <form id="login-form">
+        <div class="form-group"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="form-group"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <p class="form-error" id="error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+      <hr>
+      <p class="muted">Demo accounts, password <strong>demo123</strong>:</p>
+      <button class="btn btn-outline btn-small" type="button" data-email="student@nti.demo">Fill in student</button>
+      <button class="btn btn-outline btn-small" type="button" data-email="admin@nti.demo">Fill in admin</button>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="app.js"></script>
+  <script>
+    NTI.renderLayout("login.html");
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    document.querySelectorAll("[data-email]").forEach((b) => b.addEventListener("click", () => {
+      email.value = b.dataset.email;
+      password.value = "demo123";
+    }));
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = NTI.login(email.value, password.value);
+      if (!user) {
+        document.getElementById("error").textContent = "Email or password is wrong. Try a demo account below.";
+        return;
+      }
+      location.href = user.role === "admin" ? "admin.html" : "student.html";
+    });
+  </script>
+</body>
+</html>
